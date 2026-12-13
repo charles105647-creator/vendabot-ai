@@ -1,1 +1,69 @@
 
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101116">
+<title>VendaBot AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:#fff;font-family:Arial,sans-serif}
+header{background:#191a22;padding:22px;border-bottom:1px solid #b58b35}
+.logo{font-size:26px;font-weight:bold;color:#e5b84c}
+header p{color:#aaa;font-size:13px}
+main{max-width:900px;margin:auto;padding:18px}
+.welcome{padding:22px;border:1px solid #8c6c32;border-radius:14px;background:linear-gradient(120deg,#29252a,#171820)}
+.welcome h2{color:#e5b84c}
+.welcome p,.card small{color:#aaa}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
+.card{background:#1c1d25;border:1px solid #393943;border-radius:12px;padding:16px}
+.card strong{display:block;color:#e5b84c;font-size:23px;margin-top:12px}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+button{padding:17px 10px;background:#20212a;color:white;border:1px solid #555;border-radius:10px;font-size:14px}
+button:active{border-color:#e5b84c}
+#content{background:#1c1d25;padding:18px;border-radius:12px;margin-top:18px;min-height:130px}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">VENDA BOT AI</div>
+<p>Sua central inteligente de vendas.</p>
+</header>
+<main>
+<section class="welcome">
+<h2>Bem-vindo ao VendaBot AI!</h2>
+<p>Inteligência artificial para encontrar oportunidades e vender mais.</p>
+</section>
+<h3>Painel de resultados</h3>
+<div class="cards">
+<div class="card"><small>Produtos selecionados</small><strong>0</strong></div>
+<div class="card"><small>Cliques</small><strong>0</strong></div>
+<div class="card"><small>Vendas confirmadas</small><strong>0</strong></div>
+<div class="card"><small>Comissões</small><strong>R$ 0,00</strong></div>
+</div>
+<h3>Central de operações</h3>
+<nav>
+<button onclick="show('Radar Shopee','Em breve: pesquisa de produtos e oportunidades.')">🔎 Radar Shopee</button>
+<button onclick="show('Criar anúncios','Em breve: criação de anúncios com inteligência artificial.')">🎬 Criar anúncios</button>
+<button onclick="show('Links afiliados','Área para organizar seus links de afiliado.')">🔗 Links afiliados</button>
+<button onclick="show('Redes sociais','Área de gerenciamento de publicações.')">📱 Redes sociais</button>
+<button onclick="show('Minha carteira','Área de acompanhamento das comissões reais.')">💰 Minha carteira</button>
+<button onclick="show('Relatórios','Área de análise de resultados.')">📊 Relatórios</button>
+</nav>
+<section id="content">
+<h3>Central inteligente</h3>
+<p style="color:#aaa">Escolha uma função acima.</p>
+</section>
+</main>
+<footer>VendaBot AI © 2026</footer>
+<script>
+function show(title,description){
+document.getElementById('content').innerHTML=
+'<h3>'+title+'</h3><p style="color:#aaa">'+description+'</p>';
+}
+</script>
+</body>
+</html>
