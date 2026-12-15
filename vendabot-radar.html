@@ -1,1 +1,110 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VendaBot AI - Radar Shopee</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:#f5f5f5;font-family:Arial,sans-serif;padding:20px}
+header{text-align:center;padding:20px 0}
+h1{color:#f5b942;margin-bottom:5px}
+.sub{color:#aaa;font-size:14px}
+main{max-width:650px;margin:auto}
+.card{background:#1c1c24;border:1px solid #38343a;border-radius:14px;padding:18px;margin:16px 0}
+h2{font-size:18px;color:#f5b942;margin-top:0}
+input,textarea{width:100%;padding:13px;margin:7px 0;background:#101014;border:1px solid #48434b;border-radius:8px;color:white;font-size:15px}
+button{padding:12px 16px;border:0;border-radius:8px;background:#f5b942;color:#17120a;font-weight:bold;margin:5px 3px;cursor:pointer}
+button.secondary{background:#393640;color:white}
+.product{border:1px solid #45404a;padding:13px;border-radius:10px;margin:10px 0}
+.product strong{color:#f5b942;font-size:17px}
+.small{font-size:13px;color:#bbb}
+.delete{background:#713b3b;color:white}
+a{color:#f5b942;word-break:break-all}
+</style>
+</head>
+<body>
+<header>
+<h1>⚡ VendaBot AI</h1>
+<div class="sub">RADAR SHOPEE • Inteligência para encontrar oportunidades</div>
+</header>
+<main>
+<section class="card">
+<h2>🔎 Cadastrar produto</h2>
+<input id="nome" placeholder="Nome do produto">
+<input id="preco" type="number" step="0.01" placeholder="Preço do produto (R$)">
+<input id="comissao" type="number" step="0.01" placeholder="Comissão estimada (R$)">
+<input id="avaliacao" type="number" step="0.1" min="0" max="5" placeholder="Avaliação (0 a 5 estrelas)">
+<input id="vendas" type="number" placeholder="Quantidade de avaliações ou vendas">
+<input id="link" placeholder="Seu link de afiliado">
+<textarea id="obs" placeholder="Observações sobre o produto"></textarea>
+<button onclick="salvar()">＋ Adicionar produto</button>
+</section>
+<section class="card">
+<h2>📡 Produtos monitorados</h2>
+<input id="busca" placeholder="Pesquisar produto..." oninput="mostrar()">
+<div id="lista"></div>
+</section>
+<section class="card">
+<h2>💾 Seus dados</h2>
+<button class="secondary" onclick="exportar()">Exportar backup</button>
+<button class="secondary" onclick="document.getElementById('arquivo').click()">Importar backup</button>
+<input id="arquivo" type="file" accept=".json" style="display:none" onchange="importar(event)">
+<p class="small">Os produtos ficam salvos neste navegador. Faça backups para não perder seus registros.</p>
+</section>
+<p class="small" style="text-align:center">Versão inicial manual. A conexão com a API Shopee e a publicação automática serão planejadas em outra etapa.</p>
+</main>
+<script>
+let produtos=JSON.parse(localStorage.getItem("vendabot_produtos")||"[]");
+function salvar(){
+let nome=document.getElementById("nome").value.trim();
+let preco=Number(document.getElementById("preco").value);
+let comissao=Number(document.getElementById("comissao").value);
+if(!nome||preco<=0){alert("Informe o nome e o preço do produto.");return;}
+produtos.push({
+id:Date.now(),nome,preco,comissao,
+avaliacao:Number(document.getElementById("avaliacao").value)||0,
+vendas:Number(document.getElementById("vendas").value)||0,
+link:document.getElementById("link").value.trim(),
+obs:document.getElementById("obs").value.trim(),
+favorito:false
+});
+guardar();
+document.querySelectorAll("input:not(#busca):not(#arquivo),textarea").forEach(e=>e.value="");
+mostrar();
+alert("Produto adicionado ao Radar!");
+}
+function guardar(){localStorage.setItem("vendabot_produtos",JSON.stringify(produtos));}
+function mostrar(){
+let termo=document.getElementById("busca").value.toLowerCase();
+let lista=document.getElementById("lista");
+let filtrados=produtos.filter(p=>p.nome.toLowerCase().includes(termo));
+if(!filtrados.length){lista.innerHTML='<p class="small">Nenhum produto cadastrado ainda.</p>';return;}
+lista.innerHTML=filtrados.map(p=>`
+<div class="product">
+<strong>${esc(p.nome)}</strong>
+<p>Preço: R$ ${p.preco.toFixed(2)} | Comissão: R$ ${p.comissao.toFixed(2)}</p>
+<p>⭐ ${p.avaliacao||"Não informada"} | Avaliações/vendas: ${p.vendas}</p>
+<p class="small">${esc(p.obs||"Sem observações")}</p>
+${p.link?`<p><a href="${esc(p.link)}" target="_blank" rel="noopener">Abrir link de afiliado</a></p>`:""}
+<button onclick="favoritar(${p.id})" class="secondary">${p.favorito?"★ Favorito":"☆ Favoritar"}</button>
+<button onclick="remover(${p.id})" class="delete">Excluir</button>
+</div>`).join("");
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function favoritar(id){let p=produtos.find(x=>x.id===id);p.favorito=!p.favorito;guardar();mostrar();}
+function remover(id){if(confirm("Deseja excluir este produto?")){produtos=produtos.filter(p=>p.id!==id);guardar();mostrar();}}
+function exportar(){
+let blob=new Blob([JSON.stringify(produtos,null,2)],{type:"application/json"});
+let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-vendabot.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importar(e){
+let f=e.target.files[0];if(!f)return;
+let r=new FileReader();r.onload=()=>{try{let dados=JSON.parse(r.result);if(!Array.isArray(dados))throw Error();produtos=dados;guardar();mostrar();alert("Backup importado!");}catch(err){alert("Arquivo de backup inválido.");}};r.readAsText(f);
+}
+mostrar();
+</script>
+</body>
+</html>
+
