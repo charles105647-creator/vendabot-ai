@@ -3,83 +3,48 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VendaBot AI - Radar Shopee</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VendaBot AI - Painel Inteligente</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-padding:20px;
-background:radial-gradient(circle at top,#292318,#101014 55%);
-color:#f5f5f5;
-font-family:Arial,sans-serif;
-}
-header{text-align:center;padding:28px 10px}
-h1{
-font-size:30px;
-letter-spacing:2px;
-color:#f5c45e;
-text-shadow:0 0 15px #c28b25;
-margin-bottom:8px;
-}
-.sub{color:#c1b8a6;font-size:13px;letter-spacing:2px}
-main{max-width:700px;margin:auto}
-.card{
-background:linear-gradient(145deg,#222127,#17161c);
-border:1px solid #78602e;
-border-radius:17px;
-padding:20px;
-margin:18px 0;
-box-shadow:0 8px 25px #0008;
-}
-h2{color:#f5c45e;font-size:19px;margin-top:0}
-input,textarea{
-width:100%;
-padding:14px;
-margin:8px 0;
-background:#111116;
-border:1px solid #55472c;
-border-radius:9px;
-color:#fff;
-font-size:15px;
-}
-input:focus,textarea:focus{
-outline:none;
-border-color:#f5c45e;
-box-shadow:0 0 8px #c28b2555;
-}
-button{
-padding:13px 18px;
-border:1px solid #f5c45e;
-border-radius:9px;
-background:linear-gradient(135deg,#f5c45e,#b98224);
-color:#17120a;
-font-weight:bold;
-margin:6px 3px;
-cursor:pointer;
-}
-button.secondary{background:#29262d;color:#f5c45e}
-.product{
-background:#111116;
-border:1px solid #57472a;
-padding:15px;
-border-radius:12px;
-margin:12px 0;
-}
-.product strong{color:#f5c45e;font-size:18px}
+body{margin:0;padding:18px;background:radial-gradient(circle at top,#302719,#101014 60%);color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 5px}
+h1{color:#f5c45e;font-size:29px;letter-spacing:2px;margin:0 0 8px}
+.sub{color:#bbb;font-size:12px;letter-spacing:2px}
+main{max-width:720px;margin:auto}
+.card{background:linear-gradient(145deg,#25232a,#17161c);border:1px solid #78602e;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 8px 25px #0007}
+h2{color:#f5c45e;font-size:18px;margin-top:0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#111116;border:1px solid #66522e;border-radius:12px;padding:15px}
+.stat small{color:#aaa;display:block;font-size:12px}
+.stat strong{display:block;color:#f5c45e;font-size:23px;margin-top:8px}
+input,textarea{width:100%;padding:13px;margin:7px 0;background:#111116;border:1px solid #55472c;border-radius:9px;color:white;font-size:15px}
+button{padding:12px 15px;border:1px solid #f5c45e;border-radius:9px;background:linear-gradient(135deg,#f5c45e,#b98224);color:#17120a;font-weight:bold;margin:5px 3px}
+.secondary{background:#29262d;color:#f5c45e}
+.product{background:#111116;border:1px solid #57472a;padding:14px;border-radius:12px;margin:12px 0}
+.product strong{color:#f5c45e;font-size:17px}
 .small{font-size:13px;color:#aaa}
 .delete{background:#713b3b;color:white;border-color:#a65b5b}
 a{color:#f5c45e;word-break:break-all}
+.opportunity{color:#79df9a;font-weight:bold}
+@media(max-width:360px){body{padding:10px}.stat strong{font-size:19px}}
 </style>
-
 </head>
 <body>
 <header>
-<h1>⚡ VendaBot AI</h1>
-<div class="sub">RADAR SHOPEE • Inteligência para encontrar oportunidades</div>
+<h1>⚡ VENDA BOT AI</h1>
+<div class="sub">PAINEL INTELIGENTE • RADAR SHOPEE</div>
 </header>
 <main>
+<section class="card">
+<h2>📊 Visão geral</h2>
+<div class="stats">
+<div class="stat"><small>Produtos cadastrados</small><strong id="total">0</strong></div>
+<div class="stat"><small>Comissões estimadas</small><strong id="comissoes">R$ 0,00</strong></div>
+<div class="stat"><small>Produtos favoritos</small><strong id="favoritos">0</strong></div>
+<div class="stat"><small>Oportunidades</small><strong id="oportunidades">0</strong></div>
+</div>
+</section>
 <section class="card">
 <h2>🔎 Cadastrar produto</h2>
 <input id="nome" placeholder="Nome do produto">
@@ -92,58 +57,66 @@ a{color:#f5c45e;word-break:break-all}
 <button onclick="salvar()">＋ Adicionar produto</button>
 </section>
 <section class="card">
-<h2>📡 Produtos monitorados</h2>
+<h2>🚀 Radar de oportunidades</h2>
+<p class="small">Produtos com avaliação a partir de 4,5 estrelas e comissão informada.</p>
+<div id="destaques"></div>
+</section>
+<section class="card">
+<h2>📦 Produtos monitorados</h2>
 <input id="busca" placeholder="Pesquisar produto..." oninput="mostrar()">
 <div id="lista"></div>
 </section>
 <section class="card">
-<h2>💾 Seus dados</h2>
+<h2>💾 Segurança dos seus dados</h2>
 <button class="secondary" onclick="exportar()">Exportar backup</button>
 <button class="secondary" onclick="document.getElementById('arquivo').click()">Importar backup</button>
 <input id="arquivo" type="file" accept=".json" style="display:none" onchange="importar(event)">
-<p class="small">Os produtos ficam salvos neste navegador. Faça backups para não perder seus registros.</p>
+<p class="small">Os registros ficam salvos neste navegador. Exporte backups regularmente.</p>
 </section>
-<p class="small" style="text-align:center">Versão inicial manual. A conexão com a API Shopee e a publicação automática serão planejadas em outra etapa.</p>
+<p class="small" style="text-align:center">VendaBot AI • Versão de painel manual. Integração com API Shopee e automação serão etapas futuras.</p>
 </main>
 <script>
 let produtos=JSON.parse(localStorage.getItem("vendabot_produtos")||"[]");
+function dinheiro(v){return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function guardar(){
+localStorage.setItem("vendabot_produtos",JSON.stringify(produtos));
+painel();
+}
+function painel(){
+document.getElementById("total").textContent=produtos.length;
+document.getElementById("comissoes").textContent=dinheiro(produtos.reduce((s,p)=>s+Number(p.comissao||0),0));
+document.getElementById("favoritos").textContent=produtos.filter(p=>p.favorito).length;
+document.getElementById("oportunidades").textContent=produtos.filter(p=>Number(p.avaliacao)>=4.5&&Number(p.comissao)>0).length;
+let boas=produtos.filter(p=>Number(p.avaliacao)>=4.5&&Number(p.comissao)>0);
+document.getElementById("destaques").innerHTML=boas.length?boas.map(p=>`<div class="product"><strong>${esc(p.nome)}</strong><p class="opportunity">★ Oportunidade potencial</p><p>Comissão: ${dinheiro(p.comissao)} | Avaliação: ${p.avaliacao} estrelas</p></div>`).join(""):'<p class="small">Ainda não há produtos que atendam aos critérios. Cadastre produtos para acompanhar.</p>';
+}
 function salvar(){
 let nome=document.getElementById("nome").value.trim();
 let preco=Number(document.getElementById("preco").value);
 let comissao=Number(document.getElementById("comissao").value);
 if(!nome||preco<=0){alert("Informe o nome e o preço do produto.");return;}
-produtos.push({
-id:Date.now(),nome,preco,comissao,
-avaliacao:Number(document.getElementById("avaliacao").value)||0,
-vendas:Number(document.getElementById("vendas").value)||0,
-link:document.getElementById("link").value.trim(),
-obs:document.getElementById("obs").value.trim(),
-favorito:false
-});
+produtos.push({id:Date.now(),nome,preco,comissao,avaliacao:Number(document.getElementById("avaliacao").value)||0,vendas:Number(document.getElementById("vendas").value)||0,link:document.getElementById("link").value.trim(),obs:document.getElementById("obs").value.trim(),favorito:false});
 guardar();
 document.querySelectorAll("input:not(#busca):not(#arquivo),textarea").forEach(e=>e.value="");
 mostrar();
-alert("Produto adicionado ao Radar!");
+alert("Produto adicionado!");
 }
-function guardar(){localStorage.setItem("vendabot_produtos",JSON.stringify(produtos));}
 function mostrar(){
 let termo=document.getElementById("busca").value.toLowerCase();
-let lista=document.getElementById("lista");
 let filtrados=produtos.filter(p=>p.nome.toLowerCase().includes(termo));
-if(!filtrados.length){lista.innerHTML='<p class="small">Nenhum produto cadastrado ainda.</p>';return;}
-lista.innerHTML=filtrados.map(p=>`
+document.getElementById("lista").innerHTML=filtrados.length?filtrados.map(p=>`
 <div class="product">
 <strong>${esc(p.nome)}</strong>
-<p>Preço: R$ ${p.preco.toFixed(2)} | Comissão: R$ ${p.comissao.toFixed(2)}</p>
-<p>⭐ ${p.avaliacao||"Não informada"} | Avaliações/vendas: ${p.vendas}</p>
+<p>Preço: ${dinheiro(p.preco)} | Comissão: ${dinheiro(p.comissao)}</p>
+<p>⭐ ${p.avaliacao||"Não informada"} | Avaliações/vendas: ${p.vendas||0}</p>
 <p class="small">${esc(p.obs||"Sem observações")}</p>
 ${p.link?`<p><a href="${esc(p.link)}" target="_blank" rel="noopener">Abrir link de afiliado</a></p>`:""}
-<button onclick="favoritar(${p.id})" class="secondary">${p.favorito?"★ Favorito":"☆ Favoritar"}</button>
-<button onclick="remover(${p.id})" class="delete">Excluir</button>
-</div>`).join("");
+<button class="secondary" onclick="favoritar(${p.id})">${p.favorito?"★ Favorito":"☆ Favoritar"}</button>
+<button class="delete" onclick="remover(${p.id})">Excluir</button>
+</div>`).join(""):'<p class="small">Nenhum produto encontrado.</p>';
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function favoritar(id){let p=produtos.find(x=>x.id===id);p.favorito=!p.favorito;guardar();mostrar();}
+function favoritar(id){let p=produtos.find(x=>x.id===id);if(p)p.favorito=!p.favorito;guardar();mostrar();}
 function remover(id){if(confirm("Deseja excluir este produto?")){produtos=produtos.filter(p=>p.id!==id);guardar();mostrar();}}
 function exportar(){
 let blob=new Blob([JSON.stringify(produtos,null,2)],{type:"application/json"});
@@ -151,10 +124,12 @@ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="b
 }
 function importar(e){
 let f=e.target.files[0];if(!f)return;
-let r=new FileReader();r.onload=()=>{try{let dados=JSON.parse(r.result);if(!Array.isArray(dados))throw Error();produtos=dados;guardar();mostrar();alert("Backup importado!");}catch(err){alert("Arquivo de backup inválido.");}};r.readAsText(f);
+let r=new FileReader();
+r.onload=()=>{try{let dados=JSON.parse(r.result);if(!Array.isArray(dados))throw Error();produtos=dados;guardar();mostrar();alert("Backup importado!");}catch(err){alert("Arquivo de backup inválido.");}};
+r.readAsText(f);
 }
+painel();
 mostrar();
 </script>
 </body>
 </html>
-
