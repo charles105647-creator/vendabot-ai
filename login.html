@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VendaBot AI - Acesso</title>
+<style>
+body{margin:0;background:#101010;color:white;font-family:Arial;display:grid;place-items:center;min-height:100vh}
+.box{background:#1d1d1d;padding:28px;border-radius:16px;width:85%;max-width:360px}
+h2{color:#e5b94b;text-align:center}
+input,button{box-sizing:border-box;width:100%;padding:13px;margin:8px 0;border-radius:8px;border:0}
+button{background:#e5b94b;font-weight:bold}
+.links{text-align:center;margin-top:15px}
+a{color:#e5b94b;cursor:pointer}
+#msg{font-size:14px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>VendaBot AI</h2>
+<p>Acesse sua conta</p>
+<input id="email" type="email" placeholder="Seu e-mail">
+<input id="senha" type="password" placeholder="Sua senha">
+<button onclick="entrar()">Entrar</button>
+<button onclick="cadastrar()">Criar conta</button>
+<button onclick="recuperar()">Recuperar senha</button>
+<p id="msg"></p>
+</div>
+
+<script type="module">
+import { createClient } from
+'https://esm.sh/@supabase/supabase-js@2';
+
+const URL = 'https://byybprsfldpzaveohpdz.supabase.co';
+const CHAVE = 'COLE_AQUI_SUA_CHAVE_PUBLICAVEL';
+
+const supabase = createClient(URL, CHAVE);
+
+const email = document.getElementById('email');
+const senha = document.getElementById('senha');
+const msg = document.getElementById('msg');
+
+async function entrar(){
+ const {error} = await supabase.auth.signInWithPassword({
+  email:email.value,
+  password:senha.value
+ });
+ msg.textContent = error ? error.message : 'Login realizado. Próxima etapa: proteger o painel.';
+}
+
+async function cadastrar(){
+ const {error} = await supabase.auth.signUp({
+  email:email.value,
+  password:senha.value,
+  options:{emailRedirectTo:location.href}
+ });
+ msg.textContent = error ? error.message : 'Cadastro enviado! Verifique seu e-mail.';
+}
+
+async function recuperar(){
+ const {error} = await supabase.auth.resetPasswordForEmail(
+  email.value,
+  {redirectTo:location.href}
+ );
+ msg.textContent = error ? error.message : 'Confira seu e-mail para recuperar a senha.';
+}
+
+window.entrar = entrar;
+window.cadastrar = cadastrar;
+window.recuperar = recuperar;
+</script>
+</body>
+</html>
