@@ -64,6 +64,25 @@ function show(title,description){
 document.getElementById('content').innerHTML=
 '<h3>'+title+'</h3><p style="color:#aaa">'+description+'</p>';
 }
-</script>
+</script>  
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient(
+  'https://byybprsfldpzaveohpdz.supabase.co',
+  'sb_publishable_f4hW-kkAxPXztceH-d2_wQ_7QNR5Ngl'
+);
+
+const { data: { session }, error } = await supabase.auth.getSession();
+
+if (error || !session) {
+  window.location.replace('login.html');
+}
+
+supabase.auth.onAuthStateChange((event, sessionAtual) => {
+  if (!sessionAtual) {
+    window.location.replace('login.html');
+  }
+});
 </body>
 </html>
