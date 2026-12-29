@@ -131,5 +131,25 @@ r.readAsText(f);
 painel();
 mostrar();
 </script>
+  <script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient(
+  'https://byybprsfldpzaveohpdz.supabase.co',
+  'sb_publishable_f4hW-kkAxPXztceH-d2_wQ_7QNR5Ngl'
+);
+
+const { data: { session }, error } = await supabase.auth.getSession();
+
+if (error || !session) {
+  window.location.replace('login.html');
+}
+
+supabase.auth.onAuthStateChange((event, sessionAtual) => {
+  if (!sessionAtual) {
+    window.location.replace('login.html');
+  }
+});
+  </script>
 </body>
 </html>
