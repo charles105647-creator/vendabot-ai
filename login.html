@@ -52,8 +52,6 @@ async function entrar(){
   window.location.replace('index.html');
  }
    }
- msg.textContent = error ? error.message : 'Login realizado. Próxima etapa: proteger o painel.';
-}
 
 async function cadastrar(){
  const {error} = await supabase.auth.signUp({
