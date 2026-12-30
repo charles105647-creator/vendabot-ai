@@ -40,12 +40,18 @@ const supabase = createClient(URL, CHAVE);
 const email = document.getElementById('email');
 const senha = document.getElementById('senha');
 const msg = document.getElementById('msg');
-
 async function entrar(){
  const {error} = await supabase.auth.signInWithPassword({
   email:email.value,
   password:senha.value
  });
+
+ if(error){
+  msg.textContent = error.message;
+ } else {
+  window.location.replace('index.html');
+ }
+   }
  msg.textContent = error ? error.message : 'Login realizado. Próxima etapa: proteger o painel.';
 }
 
